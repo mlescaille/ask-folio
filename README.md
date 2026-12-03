@@ -1,6 +1,6 @@
 # ask-folio
 
-**An interviewable resume powered by an RDF 1.2 knowledge graph and Oxigraph — with zero LLM calls at query time.**
+**An agent skill for an interviewable resume powered by an RDF 1.2 knowledge graph and Oxigraph, with zero LLM calls at query time.**
 
 Born out of [mlescaille.com/ask](https://www.mlescaille.com/ask), `ask-folio` flips the usual "chat with my resume" architecture:
 
