@@ -1,0 +1,40 @@
+// Build-time evidence gate for suggested starter questions.
+// A starter chip is only offerable when the public graph backs it with cited, confirmed evidence.
+
+export function cardHasPublicLink(card, isCitedUrl) {
+  const pages = Array.isArray(card?.pages) ? card.pages : [];
+  const sources = Array.isArray(card?.sources) ? card.sources : [];
+  const pageOk = pages.some((url) => typeof url === 'string' && url.startsWith('/') && !url.startsWith('//'));
+  const sourceOk = sources.some((url) => isCitedUrl(url));
+  return pageOk || sourceOk;
+}
+
+export function gateAnswer(answer, isCitedUrl, options = {}) {
+  const minCards = options.minCards ?? 2;
+  const minConfirmed = options.minConfirmed ?? 1;
+  const minLinks = options.minLinks ?? 1;
+
+  const cards = Array.isArray(answer?.cards) ? answer.cards : [];
+  const steps = Array.isArray(answer?.steps) ? answer.steps : [];
+  const confirmed = cards.filter((card) => card?.badge === 'confirmed').length;
+  const links = cards.filter((card) => cardHasPublicLink(card, isCitedUrl)).length;
+  const mirrored = steps.filter((step) => step && String(step.from || '') === String(step.to || '')).length;
+
+  const failures = [];
+  if (answer?.unknown) failures.push('question did not match any public path');
+  if (cards.length < minCards) failures.push(`fewer than ${minCards} cards (${cards.length})`);
+  if (confirmed < minConfirmed) failures.push(`fewer than ${minConfirmed} confirmed card`);
+  if (links < minLinks) failures.push(`fewer than ${minLinks} public page or source`);
+  if (mirrored) failures.push('a step names the same thing as from and to');
+
+  return {
+    question: answer?.question || '',
+    template: answer?.template || '',
+    cards: cards.length,
+    confirmed,
+    links,
+    mirrored,
+    pass: failures.length === 0,
+    failures,
+  };
+}

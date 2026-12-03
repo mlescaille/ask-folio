@@ -1,0 +1,204 @@
+@prefix :       <https://alexrivera.dev/kg/> .
+@prefix e:      <https://alexrivera.dev/kg/edge/> .
+@prefix af:     <https://ask-folio.dev/ns#> .
+@prefix schema: <https://schema.org/> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+# Person & Organizations
+:alex a schema:Person ;
+    schema:name "Alex Rivera" ;
+    schema:jobTitle "Staff Software Engineer" ;
+    schema:url <https://alexrivera.dev/> ;
+    schema:description "Backend engineer focused on distributed systems, observability, and local-first tools." ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed .
+
+:org-acme a schema:Organization ;
+    schema:name "Acme Cloud" ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed .
+
+:org-northstar a schema:Organization ;
+    schema:name "Northstar Labs" ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed .
+
+# Roles
+:role-acme a af:Role ; af:dayJob true ;
+    schema:roleName "Staff Software Engineer" ;
+    schema:startDate "2023-03"^^xsd:gYearMonth ;
+    schema:description "Leads reliability and event-ingestion architecture." ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed .
+
+:role-northstar a af:Role ; af:dayJob true ;
+    schema:roleName "Senior Backend Engineer" ;
+    schema:startDate "2020-01"^^xsd:gYearMonth ;
+    schema:endDate "2023-02"^^xsd:gYearMonth ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed .
+
+:alex af:heldRole :role-acme ~ e:held-acme {|
+    af:confidence 1.0 ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed ;
+    af:validFrom "2023-03"^^xsd:gYearMonth
+|} .
+
+:alex af:heldRole :role-northstar ~ e:held-northstar {|
+    af:confidence 1.0 ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed ;
+    af:validFrom "2020-01"^^xsd:gYearMonth ;
+    af:validUntil "2023-02"^^xsd:gYearMonth
+|} .
+
+:role-acme af:atOrganization :org-acme ~ e:at-acme {|
+    af:confidence 1.0 ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed ;
+    af:validFrom "2023-03"^^xsd:gYearMonth
+|} .
+
+:role-northstar af:atOrganization :org-northstar ~ e:at-northstar {|
+    af:confidence 1.0 ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed ;
+    af:validFrom "2020-01"^^xsd:gYearMonth ;
+    af:validUntil "2023-02"^^xsd:gYearMonth
+|} .
+
+# Skills (with af:alias keywords for automatic data-driven routing)
+:sk-distributed-systems a af:Skill ;
+    schema:name "Distributed systems" ;
+    af:alias "distributed", "queues", "event ingestion" ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed .
+
+:sk-observability a af:Skill ;
+    schema:name "Observability" ;
+    af:alias "tracing", "telemetry", "debugging" ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed .
+
+# Tools, Repos & Pages
+:tool-rust a af:Tool ; schema:name "Rust" ; af:source <https://github.com/alexrivera/drift> ; af:review af:Confirmed .
+:tool-sqlite a af:Tool ; schema:name "SQLite" ; af:source <https://github.com/alexrivera/drift> ; af:review af:Confirmed .
+
+:repo-drift a af:Repo ;
+    schema:name "alexrivera/drift" ;
+    schema:codeRepository <https://github.com/alexrivera/drift> ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed .
+
+<https://alexrivera.dev/about/> a af:Page ;
+    schema:name "About" ;
+    schema:url <https://alexrivera.dev/about/> ;
+    af:source <https://alexrivera.dev/about/> ;
+    af:review af:Confirmed .
+
+<https://alexrivera.dev/writing/backpressure/> a af:Page ;
+    schema:name "Queues that push back" ;
+    schema:url <https://alexrivera.dev/writing/backpressure/> ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed .
+
+# Projects & Stories
+:proj-drift a af:Project ;
+    schema:name "Drift" ;
+    schema:description "Local-first trace viewer that diffs production latency regressions directly in SQLite." ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed .
+
+:proj-ingestion a af:Project ; af:dayJob true ;
+    schema:name "Backpressure-aware event ingestion pipeline" ;
+    schema:description "Redesigned event intake with bounded queues and explicit shedding rules." ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed .
+
+:story-outage-postmortem a af:Story ;
+    schema:name "Debugging a silent tail-latency regression" ;
+    schema:description "Comparing trace histograms by hand led directly to building Drift." ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed .
+
+:dec-local-sqlite a af:Decision ;
+    schema:name "Store trace snapshots in single-file SQLite instead of a hosted cluster" ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed .
+
+# Evidence edges
+:alex af:led :proj-ingestion ~ e:ingestion-led {|
+    af:impact "Led the redesign of an event ingestion pipeline using bounded queues so traffic spikes degrade predictably instead of cascading." ;
+    af:showsSkill :sk-distributed-systems ;
+    af:confidence 1.0 ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed ;
+    af:validFrom "2024"^^xsd:gYear
+|} .
+
+:alex af:owned :proj-drift ~ e:drift-owned {|
+    af:impact "Built Drift, an open-source local-first trace diffing tool backed by SQLite." ;
+    af:showsSkill :sk-observability, :sk-distributed-systems ;
+    af:confidence 1.0 ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed ;
+    af:validFrom "2025"^^xsd:gYear
+|} .
+
+:proj-ingestion af:documentedIn <https://alexrivera.dev/writing/backpressure/> ~ e:ingestion-doc {|
+    af:confidence 1.0 ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed
+|} .
+
+:proj-drift af:builtWith :tool-rust ~ e:drift-rust {|
+    af:impact "Fast CLI trace parser." ;
+    af:showsSkill :sk-observability ;
+    af:confidence 1.0 ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed
+|} .
+
+:proj-drift af:builtWith :tool-sqlite ~ e:drift-sqlite {|
+    af:impact "Portable single-file snapshot storage." ;
+    af:showsSkill :sk-observability ;
+    af:confidence 1.0 ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed
+|} .
+
+:story-outage-postmortem af:ledTo :proj-drift ~ e:postmortem-led-drift {|
+    af:impact "Spending an afternoon diffing latency histograms by hand sparked Drift." ;
+    af:showsSkill :sk-observability ;
+    af:confidence 1.0 ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed
+|} .
+
+:dec-local-sqlite af:ledTo :proj-drift ~ e:sqlite-led-drift {|
+    af:impact "Choosing single-file SQLite kept trace inspection offline and zero-setup." ;
+    af:showsSkill :sk-observability ;
+    af:confidence 0.9 ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Draft
+|} .
+
+# Explicit open gap (never fabricated)
+:todo-speaking a af:Todo ;
+    af:todoFor :sk-observability ;
+    af:question "Have you written a first-person essay about Drift, or is only the README public?" .
+
+# Unapproved private note (filtered out of all public queries)
+:proj-unreleased a af:Project ; af:dayJob true ;
+    schema:name "Internal billing rewrite (unapproved)" ;
+    af:source af:PrivateNotes ;
+    af:review af:Unapproved .
+
+:alex af:led :proj-unreleased ~ e:unreleased-led {|
+    af:impact "Must never appear publicly." ;
+    af:showsSkill :sk-distributed-systems ;
+    af:confidence 0.8 ;
+    af:source af:PrivateNotes ;
+    af:review af:Unapproved
+|} .

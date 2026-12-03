@@ -1,0 +1,194 @@
+# ask-folio: Open ontology for an interviewable resume
+# Namespace: https://ask-folio.dev/ns#  (prefix af:)
+# Vocabulary: schema.org for people, pages, code, organizations and names;
+# af: only for career-specific relations, edge annotations, review states,
+# valid time, and explicit gap tracking.
+#
+# Every relationship edge uses RDF 1.2 Turtle annotation syntax:
+#
+#   :me af:led :proj-example ~ e:example-led {|
+#     af:impact "One sentence on what changed." ;
+#     af:showsSkill :sk-architecture ;
+#     af:confidence 1.0 ;
+#     af:source <https://example.com/writing/example/> ;
+#     af:review af:Confirmed ;
+#     af:validFrom "2024"^^xsd:gYear
+#   |} .
+#
+# Provenance rule ("every triple cites its source"):
+#   - Every node-to-node edge is reified and carries af:source and af:confidence.
+#   - Anything not backed by a source is NOT asserted; it becomes an af:Todo node.
+#   - Anything marked af:review af:Unapproved is filtered out of all public queries.
+
+@prefix af:     <https://ask-folio.dev/ns#> .
+@prefix schema: <https://schema.org/> .
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+
+<https://ask-folio.dev/ns#> a owl:Ontology ;
+    rdfs:label "ask-folio interviewable resume ontology" ;
+    owl:versionInfo "0.1.0" ;
+    rdfs:comment "Open vocabulary for a cited, deterministic knowledge graph of one person's public work. Built on schema.org and RDF 1.2 reifiers." .
+
+# ---------------------------------------------------------------- node types
+
+af:Role a rdfs:Class ; rdfs:subClassOf schema:OrganizationRole ;
+    rdfs:label "Role" ;
+    rdfs:comment "A role or title held by the person. Employer roles carry only public-safe information." .
+
+af:Project a rdfs:Class ; rdfs:subClassOf schema:CreativeWork ;
+    rdfs:label "Project" ;
+    rdfs:comment "A piece of work with an outcome: software, a system, a community, a talk series, a migration." .
+
+af:Story a rdfs:Class ; rdfs:subClassOf schema:CreativeWork ;
+    rdfs:label "Story" ;
+    rdfs:comment "A first-person published account of how some work happened." .
+
+af:Skill a rdfs:Class ; rdfs:subClassOf schema:DefinedTerm ;
+    rdfs:label "Skill" ;
+    rdfs:comment "A skill or practice demonstrated by at least one annotated edge." .
+
+af:Decision a rdfs:Class ; rdfs:subClassOf schema:Thing ;
+    rdfs:label "Decision" ;
+    rdfs:comment "A design, process, or career decision documented publicly." .
+
+af:Tool a rdfs:Class ; rdfs:subClassOf schema:Thing ;
+    rdfs:label "Tool" ;
+    rdfs:comment "A language, library, platform, or open standard used in the work." .
+
+af:Page a rdfs:Class ; rdfs:subClassOf schema:WebPage ;
+    rdfs:label "Page" ;
+    rdfs:comment "A first-person public page that answers may cite and display in the Files panel." .
+
+af:Repo a rdfs:Class ; rdfs:subClassOf schema:SoftwareSourceCode ;
+    rdfs:label "Repo" ;
+    rdfs:comment "A public source code repository." .
+
+af:Todo a rdfs:Class ;
+    rdfs:label "Todo" ;
+    rdfs:comment "An explicit gap only the subject can fill. Never fabricated; treated as 'not written up yet'." .
+
+# --------------------------------------------------------- relationship kinds
+
+af:EdgeKind a rdfs:Class ; rdfs:label "Edge kind" .
+
+af:relatesTo a rdf:Property ; rdfs:label "relates to" ;
+    rdfs:comment "Super-property of every annotated edge kind." .
+
+af:led a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "led" ;
+    rdfs:comment "Led the work and other people in it, or co-founded it." ;
+    rdfs:domain [ owl:unionOf ( schema:Person af:Role ) ] .
+
+af:envisioned a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "envisioned" ;
+    rdfs:comment "Originated the idea and shape of the work." ;
+    rdfs:domain [ owl:unionOf ( schema:Person af:Role ) ] .
+
+af:owned a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "owned" ;
+    rdfs:comment "Sole author or accountable owner." ;
+    rdfs:domain [ owl:unionOf ( schema:Person af:Role ) ] .
+
+af:contributedTo a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "contributed to" ;
+    rdfs:comment "Took part without claiming primary leadership." ;
+    rdfs:domain [ owl:unionOf ( schema:Person af:Role ) ] .
+
+af:builtWith a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "built with" ;
+    rdfs:range af:Tool .
+
+af:ledTo a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "led to" ;
+    rdfs:comment "One piece of work, story, or decision produced the next." .
+
+af:unblocked a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "unblocked" ;
+    rdfs:comment "Removed something that was stopping the target from moving." .
+
+af:documentedIn a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "documented in" ;
+    rdfs:comment "Where a visitor can read about this node." ;
+    rdfs:range [ owl:unionOf ( af:Page af:Story af:Repo ) ] .
+
+# Structural edges: also reified and cited, carrying dates and review state.
+af:StructuralKind a rdfs:Class ; rdfs:label "Structural edge kind" .
+
+af:heldRole a rdf:Property, af:StructuralKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "held role" ; rdfs:domain schema:Person ; rdfs:range af:Role .
+
+af:atOrganization a rdf:Property, af:StructuralKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "at organization" ; rdfs:domain af:Role ; rdfs:range schema:Organization .
+
+af:hasRepo a rdf:Property, af:StructuralKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "has repo" ; rdfs:domain af:Project ; rdfs:range af:Repo .
+
+# ------------------------------------------------------- routing & discovery
+
+af:alias a owl:DatatypeProperty ; rdfs:label "alias" ;
+    rdfs:comment "Optional keyword or phrase that routes visitor questions to this skill or entity. Repeatable." ;
+    rdfs:range xsd:string .
+
+# ------------------------------------------------------- edge annotations
+
+af:impact a owl:DatatypeProperty ; rdfs:label "impact" ;
+    rdfs:comment "One sentence describing what this edge changed, grounded in its source. No confidential employer metrics." ;
+    rdfs:range xsd:string .
+
+af:showsSkill a owl:ObjectProperty ; rdfs:label "shows skill" ;
+    rdfs:comment "Skill this edge is evidence for. Repeatable." ;
+    rdfs:range af:Skill .
+
+af:confidence a owl:DatatypeProperty ; rdfs:label "confidence" ;
+    rdfs:range xsd:decimal ;
+    rdfs:comment """0..1 directness of source support.
+ 1.0 = first-person words state this directly.
+ 0.9 = public repo or site states it, lightly paraphrased.
+ 0.7 = strongly implied, but edge kind needs owner confirmation.
+ Below 0.7 is not asserted on public edges; create an af:Todo instead.""" .
+
+af:source a owl:ObjectProperty ; rdfs:subPropertyOf schema:isBasedOn ;
+    rdfs:label "source" ;
+    rdfs:comment "Public URL or confirmation record supporting the triple. Repeatable." .
+
+af:review a owl:ObjectProperty ; rdfs:label "review state" ; rdfs:range af:ReviewState .
+af:ReviewState a rdfs:Class .
+af:Draft      a af:ReviewState ; rdfs:label "draft, awaiting owner review" .
+af:Confirmed  a af:ReviewState ; rdfs:label "owner confirmed this fact" .
+af:Approved   a af:ReviewState ; rdfs:label "approved by owner for publication" .
+af:Unapproved a af:ReviewState ; rdfs:label "unapproved, hidden from public queries" .
+
+af:dayJob a owl:DatatypeProperty ; rdfs:range xsd:boolean ;
+    rdfs:comment "True for employer work. Must stay strictly within public-safe phrasing (no internal names, metrics, or customers)." .
+
+af:PrivateNotes a schema:CreativeWork ;
+    rdfs:label "unpublished source" ;
+    rdfs:comment "Placeholder source for unapproved items. Replace with a public URL or confirmation record before publishing." .
+
+af:doNotClaim a owl:DatatypeProperty ; rdfs:range xsd:string ;
+    rdfs:comment "Explicit boundary: a claim that must never be made about this node." .
+
+# ------------------------------------------------------- valid time
+# Coarsest known precision: xsd:date, xsd:gYearMonth, or xsd:gYear.
+# Never invent a month or day.
+#   validFrom present, validUntil absent  = still current
+#   both present                          = closed interval
+#   validFrom absent, validUntil present  = ended then, start unknown
+#   both absent                           = dates unknown (a gap, never "all time")
+
+af:validFrom a owl:DatatypeProperty ; rdfs:label "valid from" ;
+    rdfs:range [ owl:unionOf ( xsd:date xsd:gYearMonth xsd:gYear ) ] ;
+    rdfs:comment "Start of the interval during which this edge held." .
+
+af:validUntil a owl:DatatypeProperty ; rdfs:label "valid until" ;
+    rdfs:range [ owl:unionOf ( xsd:date xsd:gYearMonth xsd:gYear ) ] ;
+    rdfs:comment "End of the interval. Absent when validFrom is present means current." .
+
+# ------------------------------------------------------- todo properties
+
+af:question a owl:DatatypeProperty ; rdfs:label "question for owner" ; rdfs:range xsd:string .
+af:todoFor  a owl:ObjectProperty ; rdfs:label "todo for" ;
+    rdfs:comment "Node that the open gap belongs to." .

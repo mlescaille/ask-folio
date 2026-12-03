@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ask Alex — Interviewable Resume (Zero-Backend WASM)</title>
+  <link rel="stylesheet" href="../../src/ui/ask-folio.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "oxigraph/web.js": "../../node_modules/oxigraph/web.js"
+      }
+    }
+  </script>
+  <!-- On GitHub Pages with no bundler, replace the importmap URL above with:
+       "oxigraph/web.js": "https://cdn.jsdelivr.net/npm/oxigraph@0.5.13/web.js" -->
+  <style>
+    body {
+      margin: 0;
+      padding: 24px;
+      background: #f6f4ef;
+    }
+    ask-folio {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <!-- Zero-backend mode: loads Oxigraph WASM + ontology.ttl + public.ttl right in the browser.
+       Serve with any static host (GitHub Pages, Cloudflare Pages, Netlify, Vite). -->
+  <ask-folio
+    mode="wasm"
+    data-theme="system6"
+    config-url="./ask-folio.config.json"
+    graph-url="./graph/public.ttl"
+    ontology-url="../../ontology/ontology.ttl"
+  ></ask-folio>
+
+  <script type="module" src="../../src/ui/ask-folio-element.js"></script>
+</body>
+</html>

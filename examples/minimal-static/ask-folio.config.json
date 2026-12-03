@@ -1,0 +1,22 @@
+{
+  "subject": "alex",
+  "siteUrl": "https://alexrivera.dev",
+  "baseIri": "https://alexrivera.dev/kg/",
+  "ontologyIri": "https://ask-folio.dev/ns#",
+  "graphPath": "graph/public.ttl",
+  "windowTitle": "ASK ALEX — INTERVIEWABLE RESUME",
+  "starters": [
+    "What has Alex built with distributed systems?",
+    "Where has Alex worked?",
+    "What led to Drift?"
+  ],
+  "routes": [
+    {
+      "pattern": "\\b(distributed|systems|reliability)\\b",
+      "template": "skill_evidence",
+      "slots": { "skills": ["sk-distributed-systems", "sk-observability"] },
+      "searched": "skills: distributed systems · observability",
+      "gaps": ["sk-distributed-systems", "sk-observability"]
+    }
+  ]
+}

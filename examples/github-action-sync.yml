@@ -1,0 +1,40 @@
+# Example GitHub Action: Detect newly published articles and propose draft graph updates.
+# Copy to .github/workflows/ask-folio-sync.yml in your website repository.
+#
+# Whenever a new article is pushed to your content folder, this workflow runs
+# `npx ask-folio sync` and flags any published posts not yet in graph/public.ttl
+# along with ready-to-review RDF 1.2 Turtle stubs (af:Page + af:Todo).
+
+name: ask-folio content sync
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/content/**'
+      - 'graph/public.ttl'
+  workflow_dispatch:
+
+jobs:
+  check-new-articles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Validate existing graph & starter gate
+        run: npx ask-folio validate ask-folio.config.json
+      - name: Check for newly published articles missing from graph/public.ttl
+        run: |
+          npx ask-folio sync ask-folio.config.json \
+            --content src/content/work \
+            --prefix /writing/ \
+            --write-stub /tmp/ask-folio-new.ttl
+          if [ -s /tmp/ask-folio-new.ttl ]; then
+            echo "## Newly published pages not yet in graph/public.ttl" >> "$GITHUB_STEP_SUMMARY"
+            echo '```turtle' >> "$GITHUB_STEP_SUMMARY"
+            cat /tmp/ask-folio-new.ttl >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi

@@ -1,0 +1,291 @@
+/* ask-folio default stylesheet.
+   Neutral editorial paper theme by default; add data-theme="system6" for classic Mac framing. */
+
+ask-folio {
+  --af-bg: #f6f4ef;
+  --af-paper: #ffffff;
+  --af-ink: #1d1b1a;
+  --af-muted: #66605a;
+  --af-accent: #2f4f4f;
+  --af-accent-soft: #eef3f2;
+  --af-gap: #c23b6b;
+  --af-gap-bg: #fff5f8;
+  --af-line: #e2ddd5;
+  --af-font-mono: ui-monospace, "JetBrains Mono", Menlo, monospace;
+  --af-font-serif: Georgia, "Literata", serif;
+  display: block;
+  color: var(--af-ink);
+  font: 13.5px/1.5 var(--af-font-mono);
+}
+
+ask-folio[data-theme="system6"] {
+  --af-bg: #e7dcf4;
+  --af-paper: #faf7fd;
+  --af-ink: #2c1244;
+  --af-muted: #5d4579;
+  --af-accent: #5b2d86;
+  --af-accent-soft: #f0e7fa;
+  --af-gap: #d6317f;
+  --af-gap-bg: #fff6fa;
+  --af-line: #e3d6f2;
+}
+
+ask-folio .af-window {
+  background: var(--af-paper);
+  border: 1px solid var(--af-ink);
+  box-shadow: 3px 3px 0 var(--af-ink);
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+}
+
+ask-folio .af-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--af-ink);
+  background: var(--af-bg);
+  font-size: 12px;
+}
+
+ask-folio .af-title {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+ask-folio .af-nav button {
+  background: var(--af-paper);
+  border: 1px solid var(--af-ink);
+  padding: 3px 10px;
+  font: inherit;
+  cursor: pointer;
+  color: var(--af-ink);
+}
+
+ask-folio .af-nav button[aria-pressed="true"] {
+  background: var(--af-ink);
+  color: var(--af-paper);
+}
+
+ask-folio .af-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr) 260px;
+  flex: 1;
+}
+
+ask-folio .af-col {
+  border-right: 1px solid var(--af-ink);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+ask-folio .af-col:last-child {
+  border-right: 0;
+}
+
+ask-folio .af-section-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--af-accent);
+  padding: 12px 14px 6px;
+}
+
+ask-folio .af-starters {
+  padding: 4px 14px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+ask-folio .af-starters button {
+  border: 1px solid var(--af-accent);
+  border-radius: 999px;
+  background: var(--af-accent-soft);
+  color: var(--af-accent);
+  padding: 4px 10px;
+  font: 12px/1.3 var(--af-font-mono);
+  text-align: left;
+  cursor: pointer;
+}
+
+ask-folio .af-thread {
+  flex: 1;
+  padding: 16px 20px;
+}
+
+ask-folio .af-q {
+  font: 500 17px/1.35 var(--af-font-serif);
+  color: var(--af-accent);
+  border-left: 3px solid var(--af-gap);
+  padding-left: 12px;
+  margin-bottom: 12px;
+}
+
+ask-folio .af-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid var(--af-ink);
+  background: var(--af-bg);
+  font-size: 12px;
+}
+
+ask-folio .af-slips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--af-ink);
+  border-top: 0;
+  background: var(--af-paper);
+}
+
+ask-folio .af-slip {
+  width: 195px;
+  border: 1px solid var(--af-ink);
+  padding: 8px;
+  background: #fff;
+}
+
+ask-folio .af-slip.confirmed {
+  box-shadow: 2px 2px 0 var(--af-ink);
+}
+
+ask-folio .af-slip.draft {
+  border-style: dashed;
+  border-color: var(--af-muted);
+}
+
+ask-folio .af-slip.gap {
+  border-style: dotted;
+  border-color: var(--af-gap);
+}
+
+ask-folio .af-badge {
+  display: inline-block;
+  font-size: 9.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1px solid var(--af-accent);
+  color: var(--af-accent);
+  padding: 0 4px;
+  margin-left: 6px;
+}
+
+ask-folio .af-badge.draft {
+  border-color: var(--af-gap);
+  color: var(--af-gap);
+}
+
+ask-folio .af-prose {
+  font: 15.5px/1.6 var(--af-font-serif);
+  margin-top: 14px;
+  max-width: 66ch;
+}
+
+ask-folio .af-gap {
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px dashed var(--af-gap);
+  background: var(--af-gap-bg);
+  color: var(--af-muted);
+  font-size: 12px;
+}
+
+ask-folio .af-form {
+  display: flex;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--af-ink);
+  background: var(--af-bg);
+}
+
+ask-folio .af-form input {
+  flex: 1;
+  padding: 7px 10px;
+  border: 1px solid var(--af-ink);
+  font: inherit;
+  background: #fff;
+  color: var(--af-ink);
+}
+
+ask-folio .af-form button {
+  padding: 7px 14px;
+  border: 1px solid var(--af-ink);
+  box-shadow: 2px 2px 0 var(--af-ink);
+  background: var(--af-accent-soft);
+  color: var(--af-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+ask-folio .af-file {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--af-line);
+  font-size: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+ask-folio .af-file.hit {
+  background: var(--af-accent-soft);
+  font-weight: 700;
+}
+
+ask-folio .af-file.gap {
+  text-decoration: underline dotted var(--af-gap);
+}
+
+ask-folio .af-hop {
+  color: var(--af-gap);
+}
+
+ask-folio .af-graph {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  flex: 1;
+}
+
+ask-folio .af-entity-btn {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid var(--af-line);
+  background: transparent;
+  padding: 7px 12px;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+}
+
+ask-folio .af-entity-btn.active {
+  background: var(--af-ink);
+  color: var(--af-paper);
+}
+
+@media (max-width: 900px) {
+  ask-folio .af-grid,
+  ask-folio .af-graph {
+    grid-template-columns: 1fr;
+  }
+  ask-folio .af-col {
+    border-right: 0;
+    border-bottom: 1px solid var(--af-ink);
+  }
+  ask-folio .af-slip {
+    width: 100%;
+  }
+}

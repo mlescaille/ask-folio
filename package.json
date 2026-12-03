@@ -1,0 +1,29 @@
+{
+  "name": "ask-folio",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "An interviewable resume powered by an RDF 1.2 knowledge graph and Oxigraph — zero LLM at query time, runs in-browser via WASM or on a server.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "exports": {
+    ".": "./src/node.mjs",
+    "./core": "./src/core/engine.mjs",
+    "./browser": "./src/browser.mjs",
+    "./server": "./src/server.mjs",
+    "./ui": "./src/ui/ask-folio-element.js",
+    "./ui.css": "./src/ui/ask-folio.css",
+    "./ontology.ttl": "./ontology/ontology.ttl"
+  },
+  "bin": {
+    "ask-folio": "./bin/ask-folio.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "validate:example": "node bin/ask-folio.mjs validate examples/minimal-static/ask-folio.config.json"
+  },
+  "dependencies": {
+    "oxigraph": "^0.5.13"
+  }
+}
