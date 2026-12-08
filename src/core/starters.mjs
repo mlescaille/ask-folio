@@ -38,3 +38,28 @@ export function gateAnswer(answer, isCitedUrl, options = {}) {
     failures,
   };
 }
+
+// Header summary for a walk step; avoids awkward "searched no matching path".
+export function searchSummary(answer) {
+  const searched = typeof answer?.searched === 'string' ? answer.searched.trim() : '';
+  if (answer?.unknown || searched === 'no matching path') return 'searched the public graph';
+  if (!searched) return 'walk did not finish';
+  return `searched ${searched}`;
+}
+
+// Pick up to `limit` starter questions to offer inline after an empty/unknown reply,
+// preferring questions the visitor has not already asked in this session.
+export function recoveryStarters(starters, askedQuestions = [], limit = 3) {
+  const list = Array.isArray(starters)
+    ? [...new Set(starters.map((q) => String(q || '').trim()).filter(Boolean))]
+    : [];
+  if (!list.length || limit <= 0) return [];
+  const asked = new Set(
+    (Array.isArray(askedQuestions) ? askedQuestions : [])
+      .map((item) => String(typeof item === 'string' ? item : item?.question || '').trim().toLowerCase())
+      .filter(Boolean),
+  );
+  const fresh = list.filter((q) => !asked.has(q.toLowerCase()));
+  const pool = fresh.length >= limit ? fresh : [...fresh, ...list.filter((q) => !fresh.includes(q))];
+  return pool.slice(0, limit);
+}

@@ -42,5 +42,5 @@ export function createNodeAskFolio({ ontologyTtl, graphTtl, config = {} }) {
   });
 }
 
-export { createAskFolio };
+export { createAskFolio, recoveryStarters, searchSummary } from './core/engine.mjs';
 export { findNewContent, parseFrontmatter, renderTurtleStubs } from './core/sync.mjs';

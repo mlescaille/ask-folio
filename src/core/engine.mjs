@@ -5,7 +5,7 @@
 import { normalizeConfig } from './config.mjs';
 import { createPublicGraphProjector } from './public-graph.mjs';
 import { createRouter } from './router.mjs';
-import { gateAnswer } from './starters.mjs';
+import { gateAnswer, recoveryStarters, searchSummary } from './starters.mjs';
 import { assertReadOnly, buildPrefixes, createTemplates } from './templates.mjs';
 import { validateFolio } from './validate.mjs';
 import { createWalker } from './walk.mjs';
@@ -239,3 +239,5 @@ export function createAskFolio({ Store, ontologyTtl, graphTtl, config: rawConfig
 
   return folio;
 }
+
+export { recoveryStarters, searchSummary };

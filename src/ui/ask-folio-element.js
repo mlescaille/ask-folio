@@ -2,6 +2,7 @@
 // Supports both zero-backend WASM mode (GitHub Pages / static hosts) and API mode.
 
 import { loadBrowserAskFolio } from '../browser.mjs';
+import { recoveryStarters, searchSummary } from '../core/starters.mjs';
 
 function escapeHtml(value) {
   return String(value ?? '')
@@ -20,6 +21,7 @@ export class AskFolioElement extends HTMLElement {
     this.graphData = null;
     this.selectedEntityId = null;
     this.starters = [];
+    this.askedQuestions = [];
   }
 
   async connectedCallback() {
@@ -52,6 +54,7 @@ export class AskFolioElement extends HTMLElement {
   async ask(question) {
     const trimmed = String(question || '').trim();
     if (!trimmed) return;
+    if (!this.askedQuestions.includes(trimmed)) this.askedQuestions.push(trimmed);
     if (this.folio) {
       this.lastAnswer = this.folio.answerQuestion(trimmed);
     } else {
@@ -108,6 +111,8 @@ export class AskFolioElement extends HTMLElement {
       btn.addEventListener('click', () => this.ask(btn.getAttribute('data-starter')));
     });
 
+    this.querySelector('[data-open-graph]')?.addEventListener('click', () => this.openGraph());
+
     this.querySelector('.af-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
       const input = this.querySelector('.af-form input');
@@ -126,11 +131,15 @@ export class AskFolioElement extends HTMLElement {
     const ans = this.lastAnswer;
     const files = ans?.files || this.folio?.answerQuestion('')?.files || { pages: [], repos: [] };
 
+    const recovery = ans && !(ans.cards?.length) && ans.gap
+      ? recoveryStarters(this.starters, this.askedQuestions, 3)
+      : [];
+
     const replyHtml = ans
       ? `
         <div class="af-q">${escapeHtml(ans.question)}</div>
         <div class="af-summary">
-          <span>searched ${escapeHtml(ans.searched)}</span>
+          <span>${escapeHtml(searchSummary(ans))}</span>
           <span>${ans.counts?.edges ?? 0} edges · ${ans.counts?.pages ?? 0} pages · ${ans.ms ?? 0} ms</span>
         </div>
         ${ans.cards?.length ? `
@@ -151,6 +160,15 @@ export class AskFolioElement extends HTMLElement {
         ` : ''}
         ${ans.paragraphs?.length ? `<div class="af-prose">${ans.paragraphs.map((p) => `<p>${escapeHtml(p)}</p>`).join('')}</div>` : ''}
         ${ans.gap ? `<div class="af-gap">${escapeHtml(ans.gap)}</div>` : ''}
+        ${recovery.length ? `
+          <div class="af-recover" aria-label="Try one of these questions">
+            <div class="af-recover-lbl">Try one of these</div>
+            <div class="af-recover-chips">
+              ${recovery.map((q) => `<button type="button" class="af-recover-chip" data-starter="${escapeHtml(q)}">${escapeHtml(q)}</button>`).join('')}
+            </div>
+            <button type="button" class="af-recover-graph" data-open-graph>or browse the full graph →</button>
+          </div>
+        ` : ''}
       `
       : `<p style="color:var(--af-muted)">Ask a question. The walk uses only the public graph, one hop at a time, and says when a page has not been written up yet.</p>`;
 

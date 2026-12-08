@@ -3,6 +3,7 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { createNodeAskFolio, loadAskFolioFromConfig } from '../src/node.mjs';
+import { recoveryStarters, searchSummary } from '../src/core/starters.mjs';
 import { createAskFolioHandler } from '../src/server.mjs';
 import { assertReadOnly } from '../src/core/templates.mjs';
 
@@ -59,13 +60,22 @@ test('data-driven routing answers skill, project, causal, roles, tools, and year
   assert.equal(y2021.paragraphs.some((p) => p.includes('Acme Cloud')), false);
 });
 
-test('out-of-graph questions fail closed with zero hallucinations', () => {
+test('out-of-graph questions fail closed with calm phrasing and inline recovery helpers', () => {
   const folio = loadAskFolioFromConfig(exampleConfig);
   const ans = folio.answerQuestion('Does Alex speak Japanese?');
   assert.equal(ans.unknown, true);
+  assert.equal(ans.searched, 'the public graph');
+  assert.equal(searchSummary(ans), 'searched the public graph');
+  assert.equal(searchSummary({ unknown: true, searched: 'no matching path' }), 'searched the public graph');
+  assert.equal(searchSummary({ unknown: false, searched: 'roles held' }), 'searched roles held');
   assert.equal(ans.ms, 0);
   assert.equal(ans.steps.length, 0);
   assert.match(ans.gap, /Not written up yet/);
+
+  const starters = folio.config.starters;
+  assert.deepEqual(recoveryStarters(starters, [], 2), starters.slice(0, 2));
+  assert.deepEqual(recoveryStarters(starters, [starters[0]], 2), starters.slice(1, 3));
+  assert.equal(recoveryStarters(starters, starters, 2).length, 2);
 });
 
 test('publicGraph exposes only Confirmed edges and excludes Draft and Unapproved', () => {
