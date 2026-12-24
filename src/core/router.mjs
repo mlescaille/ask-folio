@@ -41,7 +41,7 @@ function compileConfigRoute(entry) {
   };
 }
 
-export function createRouter({ config, skills = [], projects = [] }) {
+export function createRouter({ config, skills = [], projects = [], interests = [] }) {
   const explicitRoutes = (config.routes || []).map(compileConfigRoute).filter(Boolean);
 
   // Auto-generated project routes:
@@ -101,6 +101,12 @@ export function createRouter({ config, skills = [], projects = [] }) {
       slots: {},
       searched: 'tools, by how many projects use them',
     },
+    ...(interests.length ? [{
+      test: (q) => /\b(interests?|exploring|explorations?|research questions?|curious about|focused on|focusing on|lately)\b/.test(q),
+      template: 'interests',
+      slots: {},
+      searched: 'interests and active explorations',
+    }] : []),
   ];
 
   return function routeQuestion(question) {

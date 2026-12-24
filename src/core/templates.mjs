@@ -126,6 +126,21 @@ ORDER BY DESC(?conf) ?what`,
     gaps: ({ skills }) => `SELECT ?for ?question
 WHERE { VALUES ?n { ${iris(skills)} } ?t a af:Todo ; af:todoFor ?n ; af:question ?question . ?n schema:name ?for }`,
 
+    // T9: active interests / questions explored by cited examples (requires af:impact so structural subject links stay for Graph View).
+    interests: ({ review } = {}) => `SELECT ?edge ?from ?kind ?to ?conf ?impact (GROUP_CONCAT(DISTINCT STR(?page); separator=" ") AS ?pages)
+WHERE {
+  ?edge rdf:reifies <<( ?s af:explores ?o )>> ; af:impact ?impact ; af:confidence ?conf .
+  ?o a af:Interest .
+  ${hide(review, '?edge', '?s', '?o')}
+  ${label('?s', '?from')} ${label('?o', '?to')}
+  ${pages('?o', '?pageO')}
+  ${pages('?s', '?pageS')}
+  BIND(COALESCE(?pageO, ?pageS) AS ?page)
+  BIND("explores" AS ?kind)
+}
+GROUP BY ?edge ?from ?kind ?to ?conf ?impact
+ORDER BY DESC(?conf) ?from LIMIT 30`,
+
     // T8: timeline slice for a specific year with explicit unknown-date handling.
     in_year: ({ year, review } = {}) => {
       const safeYear = assertYear(year);

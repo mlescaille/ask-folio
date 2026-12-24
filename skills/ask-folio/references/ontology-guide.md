@@ -35,6 +35,7 @@ Every relationship triple uses Turtle 1.2 annotation syntax so the plain triple 
 | `af:Project` | `schema:CreativeWork` | Software, systems, migrations, communities, talks |
 | `af:Story` | `schema:CreativeWork` | First-person published narrative of how work happened |
 | `af:Skill` | `schema:DefinedTerm` | Demonstrated capability (`schema:name` + repeatable `af:alias` routing keywords) |
+| `af:Interest` | `schema:DefinedTerm` | Active question or theme the person is exploring, linked via `af:explores` to concrete examples |
 | `af:Decision` | `schema:Thing` | Architectural, process, or career decision |
 | `af:Tool` | `schema:Thing` | Language, library, platform, or open standard |
 | `af:Page` | `schema:WebPage` | First-person public page (IRI = public URL; shown in Files panel) |
@@ -43,7 +44,7 @@ Every relationship triple uses Turtle 1.2 annotation syntax so the plain triple 
 
 ## Edge Kinds
 
-- **Evidence edges (`af:EdgeKind`):** `af:led`, `af:envisioned`, `af:owned`, `af:contributedTo`, `af:builtWith`, `af:ledTo`, `af:unblocked`, `af:documentedIn`
+- **Evidence edges (`af:EdgeKind`):** `af:led`, `af:envisioned`, `af:owned`, `af:contributedTo`, `af:builtWith`, `af:ledTo`, `af:unblocked`, `af:documentedIn`, `af:explores`
 - **Structural edges (`af:StructuralKind`):** `af:heldRole`, `af:atOrganization`, `af:hasRepo`
 
 ## Confidence Rubric

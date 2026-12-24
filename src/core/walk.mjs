@@ -14,6 +14,7 @@ const KIND_LABEL = {
   builtWith: 'built with',
   hasRepo: 'repository',
   held: 'role',
+  explores: 'explores',
 };
 
 export function humanKind(kind) {
@@ -162,7 +163,7 @@ function evidenceCards(steps) {
       for (const source of step.sources) if (!sources.includes(source)) sources.push(source);
       if (step.from && !froms.includes(step.from)) froms.push(step.from);
     }
-    const shortFroms = froms.filter((name) => name.length <= 40);
+    const shortFroms = froms.filter((name) => name.length <= 40 || group.some((step) => step.kind === 'explores'));
     const confidences = group.map((step) => shownConfidence(step.conf)).filter(Boolean);
     return {
       n: index + 1,

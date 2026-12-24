@@ -6,6 +6,7 @@
   "graphPath": "graph/public.ttl",
   "windowTitle": "ASK ALEX — INTERVIEWABLE RESUME",
   "starters": [
+    "What is Alex focused on lately?",
     "What has Alex built with distributed systems?",
     "Where has Alex worked?",
     "What led to Drift?"
