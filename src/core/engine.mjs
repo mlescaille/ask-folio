@@ -205,7 +205,8 @@ export function createAskFolio({ Store, ontologyTtl, graphTtl, config: rawConfig
 
   const skills = discoverEntities('af:Skill');
   const projects = discoverEntities('af:Project');
-  const routeQuestion = createRouter({ config, skills, projects });
+  const interests = discoverEntities('af:Interest');
+  const routeQuestion = createRouter({ config, skills, projects, interests });
   const answerQuestion = createWalker({ graph, routeQuestion });
   const publicGraph = createPublicGraphProjector({ graph, config });
 

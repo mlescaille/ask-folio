@@ -14,9 +14,9 @@ test('minimal example loads, validates, and gates all starters cleanly', () => {
   const folio = loadAskFolioFromConfig(exampleConfig);
   const report = folio.validate();
   assert.equal(report.ok, true, `unexpected errors: ${report.errors.join('; ')}`);
-  assert.equal(report.stats.startersPassed, 3);
+  assert.equal(report.stats.startersPassed, 4);
   assert.equal(report.stats.openTodos, 1);
-  assert.deepEqual(folio.offeredStarters().length, 3);
+  assert.deepEqual(folio.offeredStarters().length, 4);
 });
 
 test('data-driven routing answers skill, project, causal, roles, tools, and year queries', () => {
@@ -58,6 +58,16 @@ test('data-driven routing answers skill, project, causal, roles, tools, and year
   assert.equal(y2021.template, 'in_year');
   assert.ok(y2021.paragraphs.some((p) => p.includes('Northstar Labs')));
   assert.equal(y2021.paragraphs.some((p) => p.includes('Acme Cloud')), false);
+
+  // Interests category (af:Interest + af:explores)
+  const interests = folio.answerQuestion('What is Alex focused on lately?');
+  assert.equal(interests.unknown, false);
+  assert.equal(interests.template, 'interests');
+  assert.equal(interests.cards.length, 2);
+  assert.ok(interests.cards.every((c) => c.badge === 'confirmed'));
+  assert.ok(interests.cards.every((c) => c.relations.includes('explores')));
+  assert.ok(interests.cards.some((c) => c.detail === 'Backpressure-aware event ingestion pipeline'));
+  assert.ok(interests.cards.some((c) => c.detail === 'Drift'));
 });
 
 test('out-of-graph questions fail closed with calm phrasing and inline recovery helpers', () => {
@@ -86,6 +96,10 @@ test('publicGraph exposes only Confirmed edges and excludes Draft and Unapproved
   assert.equal(proj.nodes.some((n) => n.id === 'proj-unreleased'), false);
   // Draft decision edge (dec-local-sqlite -> proj-drift) should not be in confirmed graph
   assert.equal(proj.nodes.some((n) => n.id === 'dec-local-sqlite'), false);
+  // Confirmed Interests group is exposed in Graph Explorer
+  const interestNodes = proj.nodes.filter((n) => n.group === 'Interests');
+  assert.equal(interestNodes.length, 2);
+  assert.ok(proj.edges.some((e) => e.predicate === 'explores'));
 });
 
 test('Fetch server adapter handles POST /api/ask, GET /api/graph, and rejects bad methods/origins', async () => {
@@ -172,4 +186,7 @@ custom:atOrganization a rdf:Property .
   const g = folio.publicGraph();
   assert.equal(g.entityCount, 3);
   assert.equal(g.edgeCount, 2);
+
+  // Graphs without af:Interest nodes fail closed on interest queries
+  assert.equal(folio.answerQuestion('What is Sam focused on lately?').unknown, true);
 });

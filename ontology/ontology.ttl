@@ -50,6 +50,10 @@ af:Skill a rdfs:Class ; rdfs:subClassOf schema:DefinedTerm ;
     rdfs:label "Skill" ;
     rdfs:comment "A skill or practice demonstrated by at least one annotated edge." .
 
+af:Interest a rdfs:Class ; rdfs:subClassOf schema:DefinedTerm ;
+    rdfs:label "Interest" ;
+    rdfs:comment "A question or theme the person is actively exploring, linked to the projects and essays that test it." .
+
 af:Decision a rdfs:Class ; rdfs:subClassOf schema:Thing ;
     rdfs:label "Decision" ;
     rdfs:comment "A design, process, or career decision documented publicly." .
@@ -113,6 +117,11 @@ af:documentedIn a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
     rdfs:label "documented in" ;
     rdfs:comment "Where a visitor can read about this node." ;
     rdfs:range [ owl:unionOf ( af:Page af:Story af:Repo ) ] .
+
+af:explores a rdf:Property, af:EdgeKind ; rdfs:subPropertyOf af:relatesTo ;
+    rdfs:label "explores" ;
+    rdfs:comment "Connects a person, project, or essay to a question or interest it explores." ;
+    rdfs:range af:Interest .
 
 # Structural edges: also reified and cited, carrying dates and review state.
 af:StructuralKind a rdfs:Class ; rdfs:label "Structural edge kind" .

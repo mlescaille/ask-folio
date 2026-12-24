@@ -49,8 +49,8 @@ Ask the user which sources to read (typically their personal website / blog fold
 
 1. Scaffold `ask-folio.config.json` and `graph/public.ttl` (or run `npx ask-folio init`).
 2. Extract:
-   - `:me` (`schema:Person`), organizations (`schema:Organization`), roles (`af:Role`), skills (`af:Skill` with `af:alias` keywords), tools (`af:Tool`), public pages (`af:Page`), repos (`af:Repo`), projects (`af:Project`), stories (`af:Story`), and decisions (`af:Decision`).
-   - Reified edges (`af:heldRole`, `af:atOrganization`, `af:led`, `af:envisioned`, `af:owned`, `af:contributedTo`, `af:builtWith`, `af:ledTo`, `af:unblocked`, `af:documentedIn`) using RDF 1.2 annotation syntax (`~ e:<edge-id> {| ... |}`).
+   - `:me` (`schema:Person`), organizations (`schema:Organization`), roles (`af:Role`), interests (`af:Interest`), skills (`af:Skill` with `af:alias` keywords), tools (`af:Tool`), public pages (`af:Page`), repos (`af:Repo`), projects (`af:Project`), stories (`af:Story`), and decisions (`af:Decision`).
+   - Reified edges (`af:heldRole`, `af:atOrganization`, `af:led`, `af:envisioned`, `af:owned`, `af:contributedTo`, `af:builtWith`, `af:ledTo`, `af:unblocked`, `af:documentedIn`, `af:explores`) using RDF 1.2 annotation syntax (`~ e:<edge-id> {| ... |}`).
 3. Assign initial review states:
    - Publicly published on the user's site/repo -> `af:review af:Draft` (never skip straight to `af:Confirmed` without owner review!).
    - Taken from a local resume or private notes -> `af:review af:Unapproved` + `af:source af:PrivateNotes` until Phase 3 confirmation.

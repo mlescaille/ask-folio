@@ -184,6 +184,45 @@
     af:review af:Draft
 |} .
 
+# Interests (active questions explored through concrete projects and writing)
+:int-graceful-shedding a af:Interest ;
+    schema:name "How do ingestion systems degrade predictably under spikes instead of cascading?" ;
+    schema:description "Explored through the backpressure-aware event ingestion pipeline and the Queues that push back write-up." ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed .
+
+:int-local-trace-diffing a af:Interest ;
+    schema:name "How much production debugging can happen locally without a hosted cluster?" ;
+    schema:description "Explored through Drift, a single-file SQLite trace viewer for diffing latency regressions offline." ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed .
+
+:proj-ingestion af:explores :int-graceful-shedding ~ e:explores-shedding {|
+    af:impact "Backpressure-aware event ingestion pipeline: bounded queues and explicit shedding keep traffic spikes predictable." ;
+    af:confidence 1.0 ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed
+|} .
+
+:proj-drift af:explores :int-local-trace-diffing ~ e:explores-local-diffing {|
+    af:impact "Drift: diffs production latency histograms directly in single-file SQLite with zero hosted cluster." ;
+    af:confidence 1.0 ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed
+|} .
+
+:alex af:explores :int-graceful-shedding ~ e:alex-explores-shedding {|
+    af:confidence 1.0 ;
+    af:source <https://alexrivera.dev/writing/backpressure/> ;
+    af:review af:Confirmed
+|} .
+
+:alex af:explores :int-local-trace-diffing ~ e:alex-explores-local-diffing {|
+    af:confidence 1.0 ;
+    af:source <https://github.com/alexrivera/drift> ;
+    af:review af:Confirmed
+|} .
+
 # Explicit open gap (never fabricated)
 :todo-speaking a af:Todo ;
     af:todoFor :sk-observability ;

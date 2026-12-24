@@ -13,9 +13,10 @@ const PREDICATES = {
   contributedTo: 'contributed to',
   builtWith: 'built with',
   unblocked: 'unblocked',
+  explores: 'explores',
 };
 
-const GROUP_ORDER = ['Person', 'Roles', 'Organizations', 'Projects', 'Decisions', 'Stories', 'Repositories', 'Pages'];
+const GROUP_ORDER = ['Person', 'Interests', 'Roles', 'Organizations', 'Projects', 'Decisions', 'Stories', 'Repositories', 'Pages'];
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 function localName(iri) {
@@ -72,6 +73,7 @@ export function createPublicGraphProjector({ graph, config }) {
     [`${ns}Page`, 'Page', 'Pages'],
     [`${ns}Repo`, 'Repo', 'Repositories'],
     [`${ns}Role`, 'Role', 'Roles'],
+    [`${ns}Interest`, 'Interest', 'Interests'],
     [`${ns}Project`, 'Project', 'Projects'],
     [`${ns}Decision`, 'Decision', 'Decisions'],
     [`${ns}Story`, 'Story', 'Stories'],
