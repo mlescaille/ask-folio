@@ -277,12 +277,12 @@ export function findNewContent({
 
     const kind = String(fm.kind || '').toLowerCase();
     const shelf = String(fm.shelf || '').toLowerCase();
-    if (allowedKinds.length && kind && !allowedKinds.includes(kind)) {
-      skipped.push({ file: rel, reason: `kind:${kind}` });
+    if (allowedKinds.length && !allowedKinds.includes(kind)) {
+      skipped.push({ file: rel, reason: `kind:${kind || 'none'}` });
       continue;
     }
-    if (allowedShelves.length && shelf && !allowedShelves.includes(shelf)) {
-      skipped.push({ file: rel, reason: `shelf:${shelf}` });
+    if (allowedShelves.length && !allowedShelves.includes(shelf)) {
+      skipped.push({ file: rel, reason: `shelf:${shelf || 'none'}` });
       continue;
     }
 
