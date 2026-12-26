@@ -1,8 +1,8 @@
 # Example GitHub Action: Keep an ask-folio knowledge graph fresh.
 # Copy to .github/workflows/ask-folio-sync.yml in your website repository.
 #
-# Runs on pushes to content files, on a daily schedule (to catch future-dated
-# scheduled posts crossing their publish date), and on a weekly audit.
+# Runs on pushes to content files and on a weekly schedule (to catch
+# future-dated scheduled posts crossing their publish date and drift).
 # Uses graph/sync-state.json so skipped/ignored posts never nag twice and edits
 # to already-indexed essays are detected via SHA-256 hashes.
 
@@ -16,7 +16,7 @@ on:
       - 'graph/public.ttl'
       - 'graph/sync-state.json'
   schedule:
-    - cron: '0 15 * * *'
+    - cron: '0 17 * * 1'
   workflow_dispatch:
 
 jobs:
