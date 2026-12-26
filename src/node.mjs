@@ -43,4 +43,16 @@ export function createNodeAskFolio({ ontologyTtl, graphTtl, config = {} }) {
 }
 
 export { createAskFolio, recoveryStarters, searchSummary } from './core/engine.mjs';
-export { findNewContent, parseFrontmatter, renderTurtleStubs } from './core/sync.mjs';
+export {
+  emptySyncLedger,
+  fetchPublicGithubRepos,
+  findNewContent,
+  hashContent,
+  ignoreSource,
+  parseFrontmatter,
+  readSyncLedger,
+  renderTurtleStubs,
+  runDoctor,
+  syncLedgerFromGraph,
+  writeSyncLedger,
+} from './core/sync.mjs';
