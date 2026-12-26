@@ -12,6 +12,30 @@ function escapeHtml(value) {
     .replace(/"/g, '&quot;');
 }
 
+async function fetchJsonWithTimeout(url, init = {}, timeoutMs = 12000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  let res;
+  try {
+    res = await fetch(url, { ...init, signal: controller.signal });
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new Error('The request timed out. Try again.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+  const text = await res.text();
+  let data;
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    throw new Error(`Unexpected non-JSON response (HTTP ${res.status}).`);
+  }
+  return { res, data };
+}
+
 export class AskFolioElement extends HTMLElement {
   constructor() {
     super();
@@ -19,9 +43,11 @@ export class AskFolioElement extends HTMLElement {
     this.view = 'ask';
     this.lastAnswer = null;
     this.graphData = null;
+    this.initialFiles = null;
     this.selectedEntityId = null;
     this.starters = [];
     this.askedQuestions = [];
+    this.loading = false;
   }
 
   async connectedCallback() {
@@ -45,26 +71,47 @@ export class AskFolioElement extends HTMLElement {
       });
       this.starters = this.folio.config.starters || [];
       this.graphData = this.folio.publicGraph();
+      this.initialFiles = this.folio.answerQuestion('').files;
     } else {
       const startersAttr = this.getAttribute('starters');
-      this.starters = startersAttr ? JSON.parse(startersAttr) : [];
+      try {
+        const parsed = startersAttr ? JSON.parse(startersAttr) : [];
+        this.starters = Array.isArray(parsed) ? parsed : [];
+      } catch {
+        this.starters = [];
+      }
     }
   }
 
   async ask(question) {
     const trimmed = String(question || '').trim();
-    if (!trimmed) return;
+    if (!trimmed || this.loading) return;
     if (!this.askedQuestions.includes(trimmed)) this.askedQuestions.push(trimmed);
     if (this.folio) {
       this.lastAnswer = this.folio.answerQuestion(trimmed);
     } else {
-      const endpoint = this.getAttribute('ask-endpoint') || '/api/ask';
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ question: trimmed }),
-      });
-      this.lastAnswer = await res.json();
+      this.loading = true;
+      this.render();
+      try {
+        const endpoint = this.getAttribute('ask-endpoint') || '/api/ask';
+        const { data } = await fetchJsonWithTimeout(endpoint, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ question: trimmed }),
+        });
+        this.lastAnswer = data;
+      } catch (err) {
+        this.lastAnswer = {
+          question: trimmed,
+          outcome: 'error',
+          gap: err instanceof Error ? err.message : 'The walk did not finish. Nothing was invented.',
+          cards: [],
+          paragraphs: [],
+          counts: { edges: 0, pages: 0 },
+        };
+      } finally {
+        this.loading = false;
+      }
     }
     this.view = 'ask';
     this.render();
@@ -72,9 +119,14 @@ export class AskFolioElement extends HTMLElement {
 
   async openGraph() {
     if (!this.graphData) {
-      const endpoint = this.getAttribute('graph-endpoint') || '/api/graph';
-      const res = await fetch(endpoint);
-      this.graphData = await res.json();
+      try {
+        const endpoint = this.getAttribute('graph-endpoint') || '/api/graph';
+        const { res, data } = await fetchJsonWithTimeout(endpoint);
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        this.graphData = data;
+      } catch {
+        this.graphData = { entityCount: 0, edgeCount: 0, nodes: [], edges: [] };
+      }
     }
     if (!this.selectedEntityId && this.graphData?.nodes?.length) {
       this.selectedEntityId = this.graphData.nodes[0].id;
@@ -84,7 +136,7 @@ export class AskFolioElement extends HTMLElement {
   }
 
   render() {
-    const title = this.getAttribute('window-title') || this.folio?.config?.windowTitle || 'ASK — INTERVIEWABLE RESUME';
+    const title = this.getAttribute('window-title') || this.folio?.config?.windowTitle || 'ASK · INTERVIEWABLE RESUME';
     const badge = this.folio?.config?.badge || 'oxigraph · one hop';
 
     this.innerHTML = `
@@ -129,7 +181,7 @@ export class AskFolioElement extends HTMLElement {
 
   renderAskView() {
     const ans = this.lastAnswer;
-    const files = ans?.files || this.folio?.answerQuestion('')?.files || { pages: [], repos: [] };
+    const files = ans?.files || this.initialFiles || { pages: [], repos: [] };
 
     const recovery = ans && !(ans.cards?.length) && ans.gap
       ? recoveryStarters(this.starters, this.askedQuestions, 3)
@@ -183,8 +235,8 @@ export class AskFolioElement extends HTMLElement {
         <div class="af-col">
           <div class="af-thread">${replyHtml}</div>
           <form class="af-form">
-            <input type="text" placeholder="Ask about experience, projects, or a year…" aria-label="Ask a question" />
-            <button type="submit">Ask</button>
+            <input type="text" maxlength="600" placeholder="Ask about experience, projects, or a year…" aria-label="Ask a question" ${this.loading ? 'disabled' : ''} />
+            <button type="submit" ${this.loading ? 'disabled' : ''}>${this.loading ? 'Walking…' : 'Ask'}</button>
           </form>
         </div>
         <div class="af-col">

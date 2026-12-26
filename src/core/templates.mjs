@@ -144,6 +144,7 @@ ORDER BY DESC(?conf) ?from LIMIT 30`,
     // T8: timeline slice for a specific year with explicit unknown-date handling.
     in_year: ({ year, review } = {}) => {
       const safeYear = assertYear(year);
+      const currentYear = new Date().getUTCFullYear();
       return `SELECT ?from ?kind ?to ?validFrom ?validUntil ?status
 WHERE {
   VALUES ?k { af:heldRole af:atOrganization af:led af:envisioned af:owned af:contributedTo }
@@ -158,7 +159,7 @@ WHERE {
   BIND(
     IF(!BOUND(?validFrom) && !BOUND(?validUntil), "dates unknown",
     IF(!BOUND(?validFrom) && BOUND(?validUntil), IF(?y > ?untilY, "out", "dates unknown"),
-    IF(BOUND(?validFrom) && !BOUND(?validUntil), IF(?y >= ?fromY, "in", "out"),
+    IF(BOUND(?validFrom) && !BOUND(?validUntil), IF(?y >= ?fromY && ?y <= ${currentYear}, "in", "out"),
     IF(?y >= ?fromY && ?y <= ?untilY, "in", "out"))))
     AS ?status)
   BIND(STRAFTER(STR(?k), "#") AS ?kind)

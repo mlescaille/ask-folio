@@ -152,6 +152,8 @@ ask-folio .af-slip {
   border: 1px solid var(--af-ink);
   padding: 8px;
   background: #fff;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 ask-folio .af-slip.confirmed {

@@ -1,32 +1,44 @@
 # ask-folio
 
-**An agent skill for an interviewable resume powered by an RDF 1.2 knowledge graph and Oxigraph, with zero LLM calls at query time.**
+**An interviewable resume powered by an RDF 1.2 knowledge graph and Oxigraph that uses AI only at authoring time and runs deterministically with zero LLM calls at query time.**
 
-Born out of [mlescaille.com/ask](https://www.mlescaille.com/ask), `ask-folio` flips the usual "chat with my resume" architecture:
+- **Live Demo (no setup):** https://www.mlescaille.com/ask/
+- **Write-up:** https://www.mlescaille.com/writing/ask-interviewable-resume/
+- **Agent Skill:** [skills/ask-folio/SKILL.md](skills/ask-folio/SKILL.md)
 
-- **AI at authoring time:** Use the portable [`skills/ask-folio`](./skills/ask-folio/SKILL.md) Agent Skill (works in Antigravity, Claude Code, Cursor, and Codex) to interview you, harvest your public site/repos, strip employer internals, and build a verified RDF 1.2 Turtle graph.
-- **Deterministic graph at query time:** Oxigraph runs eight vetted, read-only SPARQL 1.2 templates over `ontology.ttl` and `public.ttl`. Zero API keys, zero runtime token spend, zero hallucinations—and explicit *"Not written up yet"* gap reporting when the graph doesn't cover a question.
-- **Runs anywhere:** Embed `<ask-folio mode="wasm">` for **zero-backend GitHub Pages / static sites** (Oxigraph WASM runs directly in the visitor's browser), or wire `ask-folio/server` into Astro, Vercel, Cloudflare Workers, or Node.
+![Live ask-folio instance on mlescaille.com showing confirmed evidence slips and cited public files](docs/screenshot.png)
 
-## Quickstart
+---
 
-### 1. Build your graph with the Agent Skill
+## Try It in Two Minutes
 
-Install or copy [`skills/ask-folio`](./skills/ask-folio) into your agent's skills directory (e.g. `.agents/skills/ask-folio/`) and ask your agent:
+1. Open the live demo at https://www.mlescaille.com/ask/.
+2. Click any starter question (for example, *"What is she focused on lately?"*) to see numbered evidence slips, review badges, and the right-hand **Files** panel highlighting exact cited pages and repositories.
+3. Ask something outside the graph (for example, *"Does she speak Japanese?"*) to see fail-closed *"Not written up yet"* reporting with inline recovery chips.
+4. Click **Graph** in the top bar to browse confirmed entities and edges directly.
 
-> *"Use the ask-folio skill to build an interviewable resume from my website and GitHub repos."*
-
-The agent harvests your public work into `af:Draft` triples, applies `af:dayJob true` safety rules, interviews you to confirm open `af:Todo` gaps, and runs the build-time starter gate.
-
-### 2. Validate your graph
+Or validate and query the bundled example locally in 30 seconds:
 
 ```bash
+npm install
 npx ask-folio validate examples/minimal-static/ask-folio.config.json
 npx ask-folio ask "What has Alex built with distributed systems?" examples/minimal-static/ask-folio.config.json
 npx ask-folio todos examples/minimal-static/ask-folio.config.json
 ```
 
-### 3. Embed with zero backend (Browser WASM)
+---
+
+## What It Does
+
+`ask-folio` flips the standard "chat with my resume" RAG stack:
+
+- **AI at authoring time:** The portable [`skills/ask-folio`](skills/ask-folio/SKILL.md) Agent Skill (Antigravity, Claude Code, Cursor, Codex) harvests your public site and GitHub repos into `af:Draft` Turtle triples, strips employer internals via `af:dayJob` safety rules, interviews you to close open `af:Todo` gaps, and checks every starter question at build time.
+- **Deterministic graph at query time:** Oxigraph runs vetted, read-only SPARQL 1.2 templates over `ontology.ttl` and `public.ttl`. Visitor text never enters SPARQL directly; it only selects a template ID and closed IRI slots. Zero runtime API keys, zero token spend, and zero hallucinations.
+- **Runs anywhere:** Embed `<ask-folio mode="wasm">` on static hosts (GitHub Pages, Netlify, Astro) so Oxigraph WASM runs inside the visitor's browser, or wire `ask-folio/server` into Vercel, Cloudflare Workers, or Node.
+
+---
+
+## Embed with Zero Backend (Browser WASM)
 
 ```html
 <link rel="stylesheet" href="ask-folio/ui.css" />
@@ -40,9 +52,9 @@ npx ask-folio todos examples/minimal-static/ask-folio.config.json
 <script type="module" src="ask-folio/ui"></script>
 ```
 
-Want the classic retro Mac look from `mlescaille.com/ask`? Switch `data-theme="paper"` to `data-theme="system6"`.
+Switch `data-theme="paper"` to `data-theme="system6"` for the retro Mac styling used on `mlescaille.com/ask`.
 
-### Optional: Serverless / Node endpoint
+### Optional: Serverless / Node Endpoint
 
 ```js
 import { loadAskFolioFromConfig } from 'ask-folio';
@@ -55,9 +67,11 @@ const api = createAskFolioHandler(folio);
 // Wire api.handleGraph(request) -> GET /api/graph
 ```
 
-## Why RDF 1.2 Reifiers?
+---
 
-Every career edge asserts a plain triple *and* carries named provenance, confidence, impact, review state, and valid time:
+## Design Tradeoffs & What I Would Change at Scale
+
+- **RDF 1.2 reifiers (`~ e:id {| ... |}`) over plain RDF triples:** Plain triples cannot attach per-claim provenance, review state, confidence, impact summaries, and valid-time ranges to a career edge without polluting the target entity or falling back to verbose RDF 1.0 blank-node reification. RDF 1.2 asserts the normal triple *and* binds a named reifier in one readable block:
 
 ```turtle
 :alex af:owned :proj-drift ~ e:drift-owned {|
@@ -70,10 +84,28 @@ Every career edge asserts a plain triple *and* carries named provenance, confide
 |} .
 ```
 
-- `af:Unapproved` facts are filtered out at the SPARQL level and never leak publicly.
-- `af:Draft` vs `af:Confirmed` renders transparently on every card; the Graph Explorer shows confirmed edges only.
-- Missing dates stay `"dates unknown"` rather than matching every year.
-- Starter questions fail validation if the graph cannot back them with cited, confirmed evidence.
+- **Closed SPARQL template routing over runtime LLM RAG:** A closed-catalog router limits free-form phrasing compared to an LLM, yet guarantees sub-10 ms deterministic responses, strict `af:Unapproved` filtering at the SPARQL layer, honest `"dates unknown"` handling, bounded open-ended date ranges (so future years like 2099 never match active roles), and build-time starter verification.
+- **Authoring-time freshness & safety gates:** Every starter question must produce cited, confirmed evidence during CI validation; `PrivateNotes` leaks, missing sources, and invalid date ranges fail the build.
+- **What I would change at scale:** For a multi-person organization directory or 100k+ edges, I would replace single-file Turtle loading with a persistent Oxigraph store updated incrementally per named graph, add SHACL schema validation in CI, move server rate limiting from the bounded in-memory Map to edge KV or a Durable Object, and pair the closed template catalog with a small local intent classifier that still maps strictly onto vetted template IDs and closed IRIs.
+
+---
+
+## Repository Layout
+
+```text
+ask-folio/
+├── bin/ask-folio.mjs          # CLI: validate, ask, todos, sync
+├── ontology/ontology.ttl      # Core RDF 1.2 career ontology
+├── skills/ask-folio/          # Portable Agent Skill + provenance & ontology guides
+├── src/
+│   ├── core/                  # Store-agnostic engine, router, SPARQL 1.2 templates, validator, walker
+│   ├── ui/                    # Zero-dependency <ask-folio> Web Component + CSS themes
+│   ├── browser.mjs            # Oxigraph WASM loader
+│   ├── node.mjs               # Node Oxigraph loader
+│   └── server.mjs             # Standard Fetch API /api/ask and /api/graph adapter
+├── examples/minimal-static/   # Runnable Alex Rivera static example
+└── tests/                     # Engine, validator, sync, and edge-case test suite
+```
 
 ## Running Tests
 

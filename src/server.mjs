@@ -24,12 +24,20 @@ function originAllowed(request, allowedHosts) {
   }
 }
 
-function createMemoryLimiter({ maxPerWindow = 20, windowMs = 10 * 60 * 1000 } = {}) {
+function createMemoryLimiter({ maxPerWindow = 20, windowMs = 10 * 60 * 1000, maxKeys = 5000 } = {}) {
   const buckets = new Map();
   return function check(key) {
     const now = Date.now();
+    if (buckets.size > maxKeys) {
+      for (const [k, timestamps] of buckets) {
+        const alive = timestamps.filter((ts) => now - ts < windowMs);
+        if (alive.length) buckets.set(k, alive);
+        else buckets.delete(k);
+      }
+    }
     const recent = (buckets.get(key) || []).filter((ts) => now - ts < windowMs);
     if (recent.length >= maxPerWindow) {
+      buckets.set(key, recent);
       const retryAfter = Math.max(1, Math.ceil((windowMs - (now - recent[0])) / 1000));
       return { ok: false, retryAfter };
     }
@@ -77,9 +85,16 @@ export function createAskFolioHandler(folio, options = {}) {
         if (raw.length > 4000) {
           return jsonResponse({ outcome: 'invalid', gap: `Keep the question under ${maxChars} characters.` }, 400);
         }
-        question = String(JSON.parse(raw).question ?? '').replace(/\s+/g, ' ').trim();
+        if (!raw.trim()) {
+          return jsonResponse({ outcome: 'invalid', gap: 'Ask a question first.' }, 400);
+        }
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || typeof parsed.question !== 'string') {
+          return jsonResponse({ outcome: 'invalid', gap: 'Send a JSON object with a string question field.' }, 400);
+        }
+        question = parsed.question.replace(/\s+/g, ' ').trim();
       } catch {
-        question = '';
+        return jsonResponse({ outcome: 'invalid', gap: 'Malformed JSON request body.' }, 400);
       }
 
       if (!question || question.length > maxChars) {
